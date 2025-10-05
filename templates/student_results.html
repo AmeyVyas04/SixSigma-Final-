@@ -1,0 +1,723 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Analysis - Student Mode{% endblock %}
+
+{% block content %}
+<div class="student-results">
+    <div class="results-header">
+        <h1>🎓 Your Resume Analysis</h1>
+        <div class="overall-score">
+            <div class="score-circle">
+                <div class="score-value">{{ analysis.overall_score }}%</div>
+                <div class="score-label">Overall Score</div>
+            </div>
+            <div class="score-breakdown">
+                <div class="breakdown-item">
+                    <span class="breakdown-label">Contact Info</span>
+                    <div class="breakdown-bar">
+                        <div class="breakdown-fill" style="width: {{ analysis.section_scores.contact_info }}%"></div>
+                    </div>
+                    <span class="breakdown-score">{{ analysis.section_scores.contact_info }}%</span>
+                </div>
+                <div class="breakdown-item">
+                    <span class="breakdown-label">Education</span>
+                    <div class="breakdown-bar">
+                        <div class="breakdown-fill" style="width: {{ analysis.section_scores.education }}%"></div>
+                    </div>
+                    <span class="breakdown-score">{{ analysis.section_scores.education }}%</span>
+                </div>
+                <div class="breakdown-item">
+                    <span class="breakdown-label">Skills</span>
+                    <div class="breakdown-bar">
+                        <div class="breakdown-fill" style="width: {{ analysis.section_scores.skills }}%"></div>
+                    </div>
+                    <span class="breakdown-score">{{ analysis.section_scores.skills }}%</span>
+                </div>
+                <div class="breakdown-item">
+                    <span class="breakdown-label">Experience</span>
+                    <div class="breakdown-bar">
+                        <div class="breakdown-fill" style="width: {{ analysis.section_scores.experience }}%"></div>
+                    </div>
+                    <span class="breakdown-score">{{ analysis.section_scores.experience }}%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="results-tabs">
+        <button class="tab-btn active" data-tab="suggestions">💡 Improvement Suggestions</button>
+        <button class="tab-btn" data-tab="career">🎯 Career Advice</button>
+        <button class="tab-btn" data-tab="skills">🛠️ Skills Analysis</button>
+        <button class="tab-btn" data-tab="ats">📊 ATS Check</button>
+    </div>
+
+    <!-- Suggestions Tab -->
+    <div class="tab-content active" id="suggestionsTab">
+        <div class="suggestions-grid">
+            {% for suggestion in analysis.improvement_suggestions %}
+            <div class="suggestion-card">
+                <div class="suggestion-icon">💡</div>
+                <div class="suggestion-content">
+                    <h3>Suggestion {{ loop.index }}</h3>
+                    <p>{{ suggestion }}</p>
+                </div>
+                <div class="priority-badge priority-{{ loop.index % 3 + 1 }}">
+                    {% if loop.index <= 3 %}High Priority{% elif loop.index <= 6 %}Medium Priority{% else %}Low Priority{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Career Advice Tab -->
+    <div class="tab-content" id="careerTab">
+        <div class="career-advice">
+            <div class="advice-section">
+                <h3>🚀 Career Development Path</h3>
+                <div class="advice-list">
+                    {% for advice in analysis.career_advice %}
+                    <div class="advice-item">
+                        <span class="advice-bullet">►</span>
+                        <span>{{ advice }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="roadmap-section">
+                <h3>🗺️ 30-Day Improvement Roadmap</h3>
+                <div class="roadmap-steps">
+                    <div class="roadmap-step">
+                        <div class="step-week">Week 1</div>
+                        <div class="step-content">
+                            <strong>Resume Optimization</strong>
+                            <p>Implement top 3 suggestions from this analysis</p>
+                        </div>
+                    </div>
+                    <div class="roadmap-step">
+                        <div class="step-week">Week 2</div>
+                        <div class="step-content">
+                            <strong>Skill Development</strong>
+                            <p>Focus on 2-3 key skill gaps identified</p>
+                        </div>
+                    </div>
+                    <div class="roadmap-step">
+                        <div class="step-week">Week 3</div>
+                        <div class="step-content">
+                            <strong>Networking</strong>
+                            <p>Connect with 10+ professionals in your target field</p>
+                        </div>
+                    </div>
+                    <div class="roadmap-step">
+                        <div class="step-week">Week 4</div>
+                        <div class="step-content">
+                            <strong>Job Applications</strong>
+                            <p>Apply to 15+ targeted positions</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skills Analysis Tab -->
+    <div class="tab-content" id="skillsTab">
+        <div class="skills-analysis">
+            <div class="current-skills">
+                <h3>✅ Your Current Strengths</h3>
+                <div class="skills-grid">
+                    {% for strength in analysis.strengths %}
+                    <div class="skill-item strength">
+                        <span class="skill-name">{{ strength }}</span>
+                        <div class="skill-level high"></div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="skill-gaps">
+                <h3>📚 Recommended Skills to Learn</h3>
+                <div class="skills-grid">
+                    {% for gap in analysis.skill_gaps %}
+                    <div class="skill-item gap">
+                        <span class="skill-name">{{ gap }}</span>
+                        <div class="skill-level low"></div>
+                        <div class="learning-resources">
+                            <small>💡 Check online courses for this skill</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ATS Check Tab -->
+    <div class="tab-content" id="atsTab">
+        <div class="ats-analysis">
+            <div class="ats-score">
+                <h3>📊 ATS Compatibility Score</h3>
+                <div class="ats-metrics">
+                    <div class="ats-metric">
+                        <span class="metric-label">Format Compatibility</span>
+                        <div class="metric-bar">
+                            <div class="metric-fill" style="width: {{ analysis.ats_compatibility.format_score }}%"></div>
+                        </div>
+                        <span class="metric-value">{{ analysis.ats_compatibility.format_score }}%</span>
+                    </div>
+                    <div class="ats-metric">
+                        <span class="metric-label">Keyword Optimization</span>
+                        <div class="metric-bar">
+                            <div class="metric-fill" style="width: {{ analysis.ats_compatibility.keyword_optimization }}%"></div>
+                        </div>
+                        <span class="metric-value">{{ analysis.ats_compatibility.keyword_optimization }}%</span>
+                    </div>
+                    <div class="ats-metric">
+                        <span class="metric-label">Section Structure</span>
+                        <div class="metric-bar">
+                            <div class="metric-fill" style="width: {{ analysis.ats_compatibility.section_structure }}%"></div>
+                        </div>
+                        <span class="metric-value">{{ analysis.ats_compatibility.section_structure }}%</span>
+                    </div>
+                    <div class="ats-metric">
+                        <span class="metric-label">Readability</span>
+                        <div class="metric-bar">
+                            <div class="metric-fill" style="width: {{ analysis.ats_compatibility.readability }}%"></div>
+                        </div>
+                        <span class="metric-value">{{ analysis.ats_compatibility.readability }}%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="ats-tips">
+                <h3>💡 ATS Optimization Tips</h3>
+                <ul class="tips-list">
+                    <li>Use standard section headings (Experience, Education, Skills)</li>
+                    <li>Avoid tables, columns, and graphics</li>
+                    <li>Use common fonts like Arial, Calibri, or Times New Roman</li>
+                    <li>Include relevant keywords from job descriptions</li>
+                    <li>Save as PDF for best compatibility</li>
+                    <li>Use standard bullet points instead of special characters</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="action-btn primary" onclick="window.location.href='/student/dashboard'">
+            🔄 Analyze Another Resume
+        </button>
+        <button class="action-btn secondary" id="downloadReport">
+            📥 Download Full Report
+        </button>
+        <button class="action-btn tertiary" onclick="window.location.href='/'">
+            🏠 Back to Home
+        </button>
+    </div>
+</div>
+
+<style>
+    .student-results {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .results-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .results-header h1 {
+        color: #64b5f6;
+        font-size: 2.5rem;
+        font-family: 'Orbitron', monospace;
+        margin-bottom: 30px;
+    }
+
+    .overall-score {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 40px;
+        align-items: center;
+        background: rgba(30, 34, 44, 0.95);
+        border-radius: 20px;
+        padding: 30px;
+        border: 1px solid rgba(100, 181, 246, 0.2);
+    }
+
+    .score-circle {
+        text-align: center;
+        padding: 20px;
+    }
+
+    .score-value {
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: #64b5f6;
+        font-family: 'Orbitron', monospace;
+        margin-bottom: 10px;
+    }
+
+    .score-label {
+        color: #b3bac9;
+        font-size: 1.1rem;
+    }
+
+    .breakdown-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .breakdown-label {
+        min-width: 100px;
+        color: #e0e6ed;
+        font-weight: 600;
+    }
+
+    .breakdown-bar {
+        flex: 1;
+        background: rgba(100, 181, 246, 0.1);
+        height: 12px;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .breakdown-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #64b5f6, #42a5f5);
+        border-radius: 6px;
+        transition: width 1s ease;
+    }
+
+    .breakdown-score {
+        min-width: 50px;
+        text-align: right;
+        color: #64b5f6;
+        font-weight: 600;
+        font-family: 'Orbitron', monospace;
+    }
+
+    .results-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .tab-btn {
+        background: rgba(30, 34, 44, 0.8);
+        border: 2px solid #64b5f6;
+        color: #64b5f6;
+        padding: 12px 20px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+        background: #64b5f6;
+        color: #0c0c0c;
+    }
+
+    .tab-content {
+        display: none;
+        background: rgba(30, 34, 44, 0.95);
+        border-radius: 15px;
+        padding: 30px;
+        border: 1px solid rgba(100, 181, 246, 0.2);
+        margin-bottom: 30px;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    /* Suggestions Tab Styles */
+    .suggestions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 20px;
+    }
+
+    .suggestion-card {
+        background: rgba(35, 40, 58, 0.8);
+        border-radius: 12px;
+        padding: 20px;
+        border-left: 4px solid #64b5f6;
+        position: relative;
+        transition: transform 0.3s ease;
+    }
+
+    .suggestion-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .suggestion-icon {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+
+    .suggestion-content h3 {
+        color: #64b5f6;
+        margin-bottom: 10px;
+        font-size: 1.1rem;
+    }
+
+    .suggestion-content p {
+        color: #b3bac9;
+        line-height: 1.5;
+    }
+
+    .priority-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        padding: 4px 8px;
+        border-radius: 8px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .priority-1 { background: rgba(244, 67, 54, 0.2); color: #F44336; border: 1px solid #F44336; }
+    .priority-2 { background: rgba(255, 152, 0, 0.2); color: #FF9800; border: 1px solid #FF9800; }
+    .priority-3 { background: rgba(76, 175, 80, 0.2); color: #4CAF50; border: 1px solid #4CAF50; }
+
+    /* Career Advice Tab Styles */
+    .advice-section {
+        margin-bottom: 30px;
+    }
+
+    .advice-section h3 {
+        color: #64b5f6;
+        margin-bottom: 20px;
+        font-family: 'Orbitron', monospace;
+    }
+
+    .advice-list {
+        display: grid;
+        gap: 12px;
+    }
+
+    .advice-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        color: #e0e6ed;
+        line-height: 1.5;
+    }
+
+    .advice-bullet {
+        color: #64b5f6;
+        font-weight: bold;
+    }
+
+    .roadmap-section h3 {
+        color: #64b5f6;
+        margin-bottom: 20px;
+        font-family: 'Orbitron', monospace;
+    }
+
+    .roadmap-steps {
+        display: grid;
+        gap: 15px;
+    }
+
+    .roadmap-step {
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        gap: 20px;
+        background: rgba(35, 40, 58, 0.8);
+        padding: 20px;
+        border-radius: 10px;
+        border-left: 4px solid #64b5f6;
+    }
+
+    .step-week {
+        color: #64b5f6;
+        font-weight: 700;
+        font-family: 'Orbitron', monospace;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .step-content strong {
+        color: #64b5f6;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .step-content p {
+        color: #b3bac9;
+        margin: 0;
+    }
+
+    /* Skills Analysis Tab Styles */
+    .skills-analysis {
+        display: grid;
+        gap: 30px;
+    }
+
+    .current-skills h3,
+    .skill-gaps h3 {
+        color: #64b5f6;
+        margin-bottom: 20px;
+        font-family: 'Orbitron', monospace;
+    }
+
+    .skills-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    .skill-item {
+        background: rgba(35, 40, 58, 0.8);
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid;
+        transition: transform 0.3s ease;
+    }
+
+    .skill-item:hover {
+        transform: translateY(-3px);
+    }
+
+    .skill-item.strength {
+        border-color: rgba(76, 175, 80, 0.3);
+    }
+
+    .skill-item.gap {
+        border-color: rgba(255, 152, 0, 0.3);
+    }
+
+    .skill-name {
+        color: #e0e6ed;
+        font-weight: 600;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .skill-level {
+        height: 6px;
+        border-radius: 3px;
+        margin-bottom: 8px;
+    }
+
+    .skill-level.high {
+        background: linear-gradient(90deg, #4CAF50, #45a049);
+    }
+
+    .skill-level.low {
+        background: linear-gradient(90deg, #FF9800, #f57c00);
+    }
+
+    .learning-resources small {
+        color: #b3bac9;
+        font-style: italic;
+    }
+
+    /* ATS Check Tab Styles */
+    .ats-analysis {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+
+    .ats-score h3 {
+        color: #64b5f6;
+        margin-bottom: 20px;
+        font-family: 'Orbitron', monospace;
+    }
+
+    .ats-metrics {
+        display: grid;
+        gap: 15px;
+    }
+
+    .ats-metric {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .metric-label {
+        min-width: 150px;
+        color: #e0e6ed;
+        font-weight: 600;
+    }
+
+    .metric-bar {
+        flex: 1;
+        background: rgba(100, 181, 246, 0.1);
+        height: 10px;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    .metric-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #64b5f6, #42a5f5);
+        border-radius: 5px;
+        transition: width 1s ease;
+    }
+
+    .metric-value {
+        min-width: 50px;
+        text-align: right;
+        color: #64b5f6;
+        font-weight: 600;
+        font-family: 'Orbitron', monospace;
+    }
+
+    .ats-tips h3 {
+        color: #64b5f6;
+        margin-bottom: 20px;
+        font-family: 'Orbitron', monospace;
+    }
+
+    .tips-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .tips-list li {
+        color: #b3bac9;
+        margin-bottom: 10px;
+        padding-left: 20px;
+        position: relative;
+    }
+
+    .tips-list li:before {
+        content: "💡";
+        position: absolute;
+        left: 0;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 40px;
+        flex-wrap: wrap;
+    }
+
+    .action-btn {
+        padding: 15px 25px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .action-btn.primary {
+        background: linear-gradient(135deg, #64b5f6, #42a5f5);
+        color: #0c0c0c;
+    }
+
+    .action-btn.secondary {
+        background: rgba(30, 34, 44, 0.8);
+        color: #64b5f6;
+        border: 2px solid #64b5f6;
+    }
+
+    .action-btn.tertiary {
+        background: rgba(30, 34, 44, 0.8);
+        color: #b3bac9;
+        border: 2px solid #b3bac9;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    @media (max-width: 768px) {
+        .overall-score {
+            grid-template-columns: 1fr;
+            text-align: center;
+        }
+        
+        .suggestions-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .roadmap-step {
+            grid-template-columns: 1fr;
+            text-align: center;
+        }
+        
+        .ats-analysis {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .ats-metric {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        
+        .metric-label {
+            min-width: auto;
+        }
+    }
+</style>
+
+<script>
+    // Tab switching functionality
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Update active tab button
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Show selected tab content
+            const tab = this.dataset.tab;
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tab + 'Tab').classList.add('active');
+        });
+    });
+
+    // Download report functionality
+    document.getElementById('downloadReport').addEventListener('click', function() {
+        alert('📥 Preparing your comprehensive resume analysis report...');
+        // Add actual download logic here
+    });
+
+    // Animate progress bars when tab becomes active
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const tab = this.dataset.tab;
+            if (tab === 'ats') {
+                // Animate ATS metric bars
+                setTimeout(() => {
+                    document.querySelectorAll('.metric-fill').forEach(bar => {
+                        const width = bar.style.width;
+                        bar.style.width = '0%';
+                        setTimeout(() => {
+                            bar.style.width = width;
+                        }, 100);
+                    });
+                }, 300);
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Analyzer Pro - Choose Your Mode{% endblock %}
+
+{% block content %}
+<div class="landing-container">
+    <div class="hero-section">
+        <div class="ai-icon">🤖📄</div>
+        <h1 class="main-title">RESUME ANALYZER PRO</h1>
+        <p class="subtitle">AI-Powered Resume Analysis Platform for Recruiters & Job Seekers</p>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">95%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">50+</div>
+                <div class="stat-label">Skills Analyzed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">1000+</div>
+                <div class="stat-label">Resumes Processed</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mode-selection">
+        <h2 class="section-title">Choose Your Analysis Mode</h2>
+        
+        <div class="mode-cards">
+            <!-- Recruiter Mode -->
+            <div class="mode-card recruiter-mode" onclick="selectMode('recruiter')">
+                <div class="mode-header">
+                    <div class="mode-icon">👔</div>
+                    <h3 class="mode-title">RECRUITER MODE</h3>
+                </div>
+                <p class="mode-description">
+                    Streamline your hiring process with AI-powered candidate screening and ranking.
+                </p>
+                <div class="mode-features">
+                    <div class="feature">
+                        <span class="feature-icon">⚡</span>
+                        <span>Batch resume analysis</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">🎯</span>
+                        <span>Candidate ranking & scoring</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">📊</span>
+                        <span>Skill gap identification</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">👥</span>
+                        <span>Team collaboration ready</span>
+                    </div>
+                </div>
+                <button class="mode-select-btn recruiter-btn">
+                    Enter Recruiter Mode
+                </button>
+            </div>
+            
+            <!-- Student Mode -->
+            <div class="mode-card student-mode" onclick="selectMode('student')">
+                <div class="mode-header">
+                    <div class="mode-icon">🎓</div>
+                    <h3 class="mode-title">STUDENT MODE</h3>
+                </div>
+                <p class="mode-description">
+                    Get personalized resume feedback and career guidance to land your dream job.
+                </p>
+                <div class="mode-features">
+                    <div class="feature">
+                        <span class="feature-icon">🔍</span>
+                        <span>ATS compatibility check</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">💡</span>
+                        <span>Personalized suggestions</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">🎯</span>
+                        <span>Career-specific advice</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">📈</span>
+                        <span>Skill development roadmap</span>
+                    </div>
+                </div>
+                <button class="mode-select-btn student-btn">
+                    Enter Student Mode
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="features-section">
+        <h2 class="section-title">Why Choose Resume Analyzer Pro?</h2>
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="feature-icon">🤖</div>
+                <h4>AI-Powered Analysis</h4>
+                <p>Advanced machine learning algorithms provide accurate resume insights</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">⚡</div>
+                <h4>Fast Processing</h4>
+                <p>Analyze multiple resumes in seconds with our optimized system</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🔒</div>
+                <h4>Secure & Private</h4>
+                <p>Your data is encrypted and never stored without permission</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🎯</div>
+                <h4>Actionable Insights</h4>
+                <p>Get specific, actionable suggestions for improvement</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="modeForm" method="POST" action="{{ url_for('select_mode') }}" style="display: none;">
+    <input type="hidden" name="mode" id="modeInput">
+</form>
+
+<style>
+    .landing-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+    
+    .hero-section {
+        text-align: center;
+        margin-bottom: 80px;
+    }
+    
+    .ai-icon {
+        font-size: 6rem;
+        margin-bottom: 20px;
+        animation: iconPulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes iconPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+    
+    .main-title {
+        color: #7fd1b9;
+        font-size: 4rem;
+        font-family: 'Orbitron', monospace;
+        margin-bottom: 15px;
+        text-shadow: 0 0 30px rgba(127, 209, 185, 0.5);
+        background: linear-gradient(135deg, #7fd1b9, #64b5f6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .subtitle {
+        color: #b3bac9;
+        font-size: 1.5rem;
+        margin-bottom: 50px;
+        font-weight: 300;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .stat-card {
+        background: rgba(30, 34, 44, 0.8);
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+        border: 1px solid rgba(127, 209, 185, 0.2);
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #7fd1b9;
+        font-family: 'Orbitron', monospace;
+    }
+    
+    .stat-label {
+        color: #b3bac9;
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+    
+    .section-title {
+        text-align: center;
+        color: #7fd1b9;
+        font-size: 2.5rem;
+        font-family: 'Orbitron', monospace;
+        margin-bottom: 50px;
+    }
+    
+    .mode-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 40px;
+        margin-bottom: 80px;
+    }
+    
+    .mode-card {
+        background: rgba(30, 34, 44, 0.95);
+        border-radius: 20px;
+        padding: 40px;
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .mode-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+        transition: left 0.5s;
+    }
+    
+    .mode-card:hover::before {
+        left: 100%;
+    }
+    
+    .mode-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    
+    .recruiter-mode:hover {
+        border-color: #7fd1b9;
+    }
+    
+    .student-mode:hover {
+        border-color: #64b5f6;
+    }
+    
+    .mode-header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+    
+    .mode-icon {
+        font-size: 4rem;
+        margin-bottom: 15px;
+    }
+    
+    .mode-title {
+        font-size: 2rem;
+        font-family: 'Orbitron', monospace;
+        margin-bottom: 10px;
+    }
+    
+    .recruiter-mode .mode-title {
+        color: #7fd1b9;
+    }
+    
+    .student-mode .mode-title {
+        color: #64b5f6;
+    }
+    
+    .mode-description {
+        color: #b3bac9;
+        text-align: center;
+        line-height: 1.6;
+        margin-bottom: 30px;
+        font-size: 1.1rem;
+    }
+    
+    .mode-features {
+        margin: 30px 0;
+    }
+    
+    .feature {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+        color: #e0e6ed;
+    }
+    
+    .feature-icon {
+        font-size: 1.2rem;
+    }
+    
+    .mode-select-btn {
+        width: 100%;
+        padding: 15px;
+        border: none;
+        border-radius: 12px;
+        font-family: 'Orbitron', monospace;
+        font-weight: 700;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .recruiter-btn {
+        background: linear-gradient(135deg, #7fd1b9, #3aafa9);
+        color: #0c0c0c;
+    }
+    
+    .student-btn {
+        background: linear-gradient(135deg, #64b5f6, #42a5f5);
+        color: #0c0c0c;
+    }
+    
+    .mode-select-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    
+    .features-section {
+        margin-top: 80px;
+    }
+    
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+    }
+    
+    .feature-item {
+        background: rgba(30, 34, 44, 0.8);
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        border: 1px solid rgba(127, 209, 185, 0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .feature-item:hover {
+        transform: translateY(-5px);
+        border-color: rgba(127, 209, 185, 0.3);
+    }
+    
+    .feature-item .feature-icon {
+        font-size: 3rem;
+        margin-bottom: 20px;
+    }
+    
+    .feature-item h4 {
+        color: #7fd1b9;
+        font-size: 1.3rem;
+        margin-bottom: 15px;
+        font-family: 'Orbitron', monospace;
+    }
+    
+    .feature-item p {
+        color: #b3bac9;
+        line-height: 1.6;
+    }
+    
+    @media (max-width: 768px) {
+        .main-title {
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+        }
+        
+        .mode-cards {
+            grid-template-columns: 1fr;
+        }
+        
+        .mode-card {
+            padding: 30px 20px;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+        }
+        
+        .ai-icon {
+            font-size: 4rem;
+        }
+    }
+</style>
+
+<script>
+    function selectMode(mode) {
+        document.getElementById('modeInput').value = mode;
+        document.getElementById('modeForm').submit();
+    }
+    
+    // Add click events to mode cards
+    document.querySelectorAll('.mode-card').forEach(card => {
+        card.addEventListener('click', function() {
+            const mode = this.classList.contains('recruiter-mode') ? 'recruiter' : 'student';
+            selectMode(mode);
+        });
+    });
+</script>
+{% endblock %}

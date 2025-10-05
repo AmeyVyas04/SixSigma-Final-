@@ -1,0 +1,604 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - Resume Analyzer Pro{% endblock %}
+
+{% block content %}
+<div class="student-dashboard">
+    <div class="dashboard-header">
+        <h1>🎓 Student Dashboard</h1>
+        <p class="dashboard-subtitle">Get Personalized Resume Feedback & Career Guidance</p>
+    </div>
+
+    <div class="student-stats">
+        <div class="stat-card">
+            <div class="stat-icon">📈</div>
+            <div class="stat-info">
+                <div class="stat-value" id="overallScore">--%</div>
+                <div class="stat-label">Overall Score</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <div class="stat-value" id="atsScore">--%</div>
+                <div class="stat-label">ATS Ready</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">💡</div>
+            <div class="stat-info">
+                <div class="stat-value" id="suggestionsCount">--</div>
+                <div class="stat-label">Improvement Tips</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-info">
+                <div class="stat-value" id="skillGaps">--</div>
+                <div class="stat-label">Skill Gaps</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="analysis-section">
+        <div class="form-container">
+            <h2>Analyze Your Resume</h2>
+            <form id="studentAnalyzeForm" enctype="multipart/form-data">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="career_field">🎯 Career Field</label>
+                        <select name="career_field" id="career_field" required>
+                            <option value="">Select your target career field</option>
+                            <option value="software_development">Software Development</option>
+                            <option value="data_science">Data Science</option>
+                            <option value="business_analyst">Business Analysis</option>
+                            <option value="marketing">Digital Marketing</option>
+                            <option value="finance">Finance</option>
+                            <option value="design">UI/UX Design</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="experience_level">📊 Experience Level</label>
+                        <select name="experience_level" id="experience_level" required>
+                            <option value="">Select your experience level</option>
+                            <option value="entry">Entry Level (0-2 years)</option>
+                            <option value="mid">Mid Level (3-7 years)</option>
+                            <option value="senior">Senior Level (8+ years)</option>
+                            <option value="executive">Executive Level</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="target_role">🎯 Target Role (Optional)</label>
+                    <input type="text" name="target_role" id="target_role" 
+                           placeholder="e.g., Frontend Developer, Data Analyst, Product Manager...">
+                </div>
+
+                <div class="form-group">
+                    <label for="resume">📁 Upload Your Resume *</label>
+                    <div class="file-upload-area" id="studentFileUpload">
+                        <div class="upload-icon">📄</div>
+                        <p>Drag & drop your resume here or click to browse</p>
+                        <p class="file-types">Supported formats: PDF, DOC, DOCX (Max: 5MB)</p>
+                        <input type="file" name="resume" id="resume" required accept=".pdf,.doc,.docx">
+                    </div>
+                    <div class="file-preview" id="filePreview"></div>
+                </div>
+
+                <button type="submit" class="analyze-btn student-btn">
+                    <span class="btn-icon">🔍</span>
+                    ANALYZE MY RESUME
+                </button>
+            </form>
+        </div>
+
+        <div class="guidance-sidebar">
+            <h3>🚀 Quick Tips</h3>
+            <div class="tip-item">
+                <strong>Choose the Right Career Field</strong>
+                <p>Select the field that matches your skills and career aspirations for targeted feedback.</p>
+            </div>
+            <div class="tip-item">
+                <strong>Be Honest About Experience</strong>
+                <p>Accurate experience level helps provide relevant career advice and expectations.</p>
+            </div>
+            <div class="tip-item">
+                <strong>Upload Clean Resume</strong>
+                <p>Ensure your resume is in a readable format without complex graphics for better analysis.</p>
+            </div>
+            <div class="tip-item">
+                <strong>Review All Sections</strong>
+                <p>Pay attention to section scores and implement suggestions for maximum improvement.</p>
+            </div>
+
+            <div class="resources-section">
+                <h4>📚 Helpful Resources</h4>
+                <div class="resource-links">
+                    <a href="#" class="resource-link">Resume Templates</a>
+                    <a href="#" class="resource-link">Cover Letter Guide</a>
+                    <a href="#" class="resource-link">Interview Preparation</a>
+                    <a href="#" class="resource-link">Career Paths</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading" id="studentLoading">
+        <div class="spinner"></div>
+        <p>AI is analyzing your resume...</p>
+        <div class="progress-text">Checking sections and providing feedback</div>
+    </div>
+
+    <div id="studentErrorContainer" class="error-container"></div>
+
+    <div class="results-section" id="studentResultsSection" style="display: none;">
+        <!-- Results will be loaded here -->
+    </div>
+</div>
+
+<style>
+    .student-dashboard {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .dashboard-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .dashboard-header h1 {
+        color: #64b5f6;
+        font-size: 3rem;
+        font-family: 'Orbitron', monospace;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-subtitle {
+        color: #b3bac9;
+        font-size: 1.3rem;
+    }
+
+    .student-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+
+    .stat-card {
+        background: rgba(30, 34, 44, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        border: 1px solid rgba(100, 181, 246, 0.2);
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(100, 181, 246, 0.4);
+    }
+
+    .stat-icon {
+        font-size: 2.5rem;
+    }
+
+    .stat-value {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #64b5f6;
+        font-family: 'Orbitron', monospace;
+    }
+
+    .stat-label {
+        color: #b3bac9;
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .analysis-section {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+
+    .form-container {
+        background: rgba(30, 34, 44, 0.95);
+        border-radius: 20px;
+        padding: 30px;
+        border: 1px solid rgba(100, 181, 246, 0.2);
+    }
+
+    .form-container h2 {
+        color: #64b5f6;
+        font-family: 'Orbitron', monospace;
+        margin-bottom: 25px;
+        font-size: 1.8rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        color: #64b5f6;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 1rem;
+    }
+
+    select, input[type="text"] {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid rgba(100, 181, 246, 0.3);
+        border-radius: 8px;
+        background: rgba(35, 40, 58, 0.8);
+        color: #e0e6ed;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    select:focus, input[type="text"]:focus {
+        outline: none;
+        border-color: #64b5f6;
+        box-shadow: 0 0 15px rgba(100, 181, 246, 0.3);
+    }
+
+    .file-upload-area {
+        border: 2px dashed rgba(100, 181, 246, 0.3);
+        border-radius: 12px;
+        padding: 40px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: rgba(35, 40, 58, 0.5);
+    }
+
+    .file-upload-area:hover {
+        border-color: #64b5f6;
+        background: rgba(35, 40, 58, 0.8);
+    }
+
+    .file-upload-area.dragover {
+        border-color: #64b5f6;
+        background: rgba(100, 181, 246, 0.1);
+    }
+
+    .upload-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+
+    .file-upload-area p {
+        color: #b3bac9;
+        margin-bottom: 10px;
+    }
+
+    .file-types {
+        font-size: 0.9rem;
+        color: #64b5f6;
+    }
+
+    .file-upload-area input {
+        display: none;
+    }
+
+    .file-preview {
+        margin-top: 15px;
+    }
+
+    .file-preview-item {
+        background: rgba(35, 40, 58, 0.8);
+        padding: 12px 15px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid rgba(100, 181, 246, 0.2);
+    }
+
+    .file-name {
+        color: #e0e6ed;
+        font-weight: 600;
+    }
+
+    .file-size {
+        color: #b3bac9;
+        font-size: 0.9rem;
+    }
+
+    .analyze-btn.student-btn {
+        width: 100%;
+        background: linear-gradient(135deg, #64b5f6, #42a5f5);
+        color: #0c0c0c;
+        border: none;
+        border-radius: 12px;
+        padding: 18px;
+        font-size: 1.2rem;
+        font-weight: 700;
+        font-family: 'Orbitron', monospace;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .analyze-btn.student-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(100, 181, 246, 0.4);
+    }
+
+    .analyze-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .guidance-sidebar {
+        background: rgba(30, 34, 44, 0.95);
+        border-radius: 20px;
+        padding: 25px;
+        border: 1px solid rgba(100, 181, 246, 0.2);
+        height: fit-content;
+    }
+
+    .guidance-sidebar h3 {
+        color: #64b5f6;
+        font-family: 'Orbitron', monospace;
+        margin-bottom: 20px;
+        font-size: 1.4rem;
+    }
+
+    .tip-item {
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid rgba(100, 181, 246, 0.1);
+    }
+
+    .tip-item:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .tip-item strong {
+        color: #64b5f6;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .tip-item p {
+        color: #b3bac9;
+        line-height: 1.5;
+        font-size: 0.95rem;
+    }
+
+    .resources-section {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(100, 181, 246, 0.2);
+    }
+
+    .resources-section h4 {
+        color: #64b5f6;
+        margin-bottom: 15px;
+        font-size: 1.1rem;
+    }
+
+    .resource-links {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .resource-link {
+        background: rgba(100, 181, 246, 0.1);
+        color: #64b5f6;
+        padding: 8px 12px;
+        border-radius: 6px;
+        text-decoration: none;
+        text-align: center;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(100, 181, 246, 0.2);
+    }
+
+    .resource-link:hover {
+        background: rgba(100, 181, 246, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .error-container {
+        margin: 20px 0;
+    }
+
+    .error-message {
+        background: rgba(220, 53, 69, 0.2);
+        border: 1px solid rgba(220, 53, 69, 0.5);
+        border-radius: 8px;
+        padding: 15px;
+        text-align: center;
+        color: #f8d7da;
+    }
+
+    @media (max-width: 1024px) {
+        .analysis-section {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-header h1 {
+            font-size: 2.2rem;
+        }
+
+        .student-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .form-container {
+            padding: 20px;
+        }
+
+        .resource-links {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    // File upload handling for student
+    const studentFileUpload = document.getElementById('studentFileUpload');
+    const studentFileInput = document.getElementById('resume');
+    const filePreview = document.getElementById('filePreview');
+
+    studentFileUpload.addEventListener('click', () => studentFileInput.click());
+
+    studentFileUpload.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        studentFileUpload.classList.add('dragover');
+    });
+
+    studentFileUpload.addEventListener('dragleave', () => {
+        studentFileUpload.classList.remove('dragover');
+    });
+
+    studentFileUpload.addEventListener('drop', (e) => {
+        e.preventDefault();
+        studentFileUpload.classList.remove('dragover');
+        studentFileInput.files = e.dataTransfer.files;
+        updateStudentFilePreview();
+    });
+
+    studentFileInput.addEventListener('change', updateStudentFilePreview);
+
+    function updateStudentFilePreview() {
+        filePreview.innerHTML = '';
+        const file = studentFileInput.files[0];
+        
+        if (file) {
+            studentFileUpload.querySelector('p').textContent = 'Resume selected';
+            
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-preview-item';
+            fileItem.innerHTML = `
+                <span class="file-name">${file.name}</span>
+                <span class="file-size">(${formatFileSize(file.size)})</span>
+            `;
+            filePreview.appendChild(fileItem);
+        } else {
+            studentFileUpload.querySelector('p').textContent = 'Drag & drop your resume here or click to browse';
+        }
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // Form submission for student
+    document.getElementById('studentAnalyzeForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const submitBtn = this.querySelector('.analyze-btn');
+        const loading = document.getElementById('studentLoading');
+        const errorContainer = document.getElementById('studentErrorContainer');
+        const resultsSection = document.getElementById('studentResultsSection');
+        
+        // Reset UI
+        errorContainer.innerHTML = '';
+        resultsSection.style.display = 'none';
+        loading.style.display = 'block';
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="btn-icon">⏳</span> ANALYZING...';
+        
+        // Create FormData
+        const formData = new FormData(this);
+        
+        // Send AJAX request
+        fetch('/student/analyze', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            loading.style.display = 'none';
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<span class="btn-icon">🔍</span> ANALYZE MY RESUME';
+            
+            if (data.error) {
+                showStudentError(data.error);
+            } else if (data.analysis) {
+                displayStudentResults(data.analysis);
+            } else {
+                showStudentError('Could not analyze your resume. Please try again.');
+            }
+        })
+        .catch(error => {
+            loading.style.display = 'none';
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<span class="btn-icon">🔍</span> ANALYZE MY RESUME';
+            showStudentError('An error occurred while processing your request.');
+            console.error('Error:', error);
+        });
+    });
+
+    function showStudentError(message) {
+        const errorContainer = document.getElementById('studentErrorContainer');
+        errorContainer.innerHTML = `<div class="error-message">${message}</div>`;
+    }
+
+    function displayStudentResults(analysis) {
+        // Update stats
+        document.getElementById('overallScore').textContent = analysis.overall_score + '%';
+        document.getElementById('atsScore').textContent = analysis.ats_compatibility.format_score + '%';
+        document.getElementById('suggestionsCount').textContent = analysis.improvement_suggestions.length;
+        document.getElementById('skillGaps').textContent = analysis.skill_gaps.length;
+        
+        // Show results section
+        const resultsSection = document.getElementById('studentResultsSection');
+        resultsSection.style.display = 'block';
+        resultsSection.innerHTML = `
+            <h2>Your Resume Analysis Results</h2>
+            <div class="student-results-container">
+                <!-- Results will be populated here -->
+            </div>
+        `;
+        
+        // Populate results
+        populateStudentResults(analysis);
+        
+        // Scroll to results
+        resultsSection.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function populateStudentResults(analysis) {
+        const container = document.querySelector('.student-results-container');
+        // Add student-specific results display logic
+        console.log('Student analysis:', analysis);
+    }
+</script>
+{% endblock %}
